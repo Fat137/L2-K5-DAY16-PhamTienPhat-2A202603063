@@ -1,0 +1,6 @@
+method,k,n_scenes,n_hard,gps_near_pairs_all,all_pairs
+baseline,20,8,0,0,190
+proposed,20,12,1,0,190
+lowconf_only,20,8,0,0,190
+diversity_only,20,11,0,0,190
+random_200_runs_mean,20,9.45,0.95,1.55,190

@@ -1,0 +1,55 @@
+{
+ "pool": {
+  "n_images": 182,
+  "n_scenes": 12,
+  "n_hard": 9
+ },
+ "baseline": {
+  "k": 20,
+  "n_scenes": 8,
+  "n_hard": 0,
+  "gps_near_pairs_all": 0,
+  "all_pairs": 190
+ },
+ "proposed": {
+  "k": 20,
+  "n_scenes": 12,
+  "n_hard": 1,
+  "gps_near_pairs_all": 0,
+  "all_pairs": 190
+ },
+ "lowconf_only": {
+  "k": 20,
+  "n_scenes": 8,
+  "n_hard": 0,
+  "gps_near_pairs_all": 0,
+  "all_pairs": 190
+ },
+ "diversity_only": {
+  "k": 20,
+  "n_scenes": 11,
+  "n_hard": 0,
+  "gps_near_pairs_all": 0,
+  "all_pairs": 190
+ },
+ "random_200_runs": {
+  "n_scenes": {
+   "mean": 9.445,
+   "std": 1.1031658986752628,
+   "min": 7,
+   "max": 12
+  },
+  "n_hard": {
+   "mean": 0.955,
+   "std": 0.9126746408222373,
+   "min": 0,
+   "max": 4
+  },
+  "gps_near_pairs_all": {
+   "mean": 1.55,
+   "std": 1.6178689687363437,
+   "min": 0,
+   "max": 7
+  }
+ }
+}

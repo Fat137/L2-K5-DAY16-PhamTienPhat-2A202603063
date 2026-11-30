@@ -1,0 +1,6 @@
+# Ảnh gốc tải lại được bằng src/kitti_fetch.py; không đẩy lên repo
+data/
+work/
+.venv/
+__pycache__/
+*.part
