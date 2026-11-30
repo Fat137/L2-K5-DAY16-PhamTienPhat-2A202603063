@@ -221,5 +221,11 @@ Có vẻ điểm không chắc chắn kéo được ảnh có người, nhưng k
 
 ## Demo và đóng góp
 
-_Bổ sung sau khi cả nhóm hoàn thành._
+| Thành viên | Đã làm |
+| --- | --- |
+| Phạm Tiến Phát (2A202603063) | Pipeline `src/`: tải dữ liệu bằng HTTP Range, đặc trưng, chọn mẫu, đánh giá. Chạy thí nghiệm, viết mục Cài đặt và Kết quả. |
+| Lê Việt Long (2A202603043) | Đọc tài liệu và viết mục Vấn đề và nghiên cứu. Kiểm giấy phép KITTI và trọng số mô hình, viết mục Dữ liệu và quyền sử dụng. |
+| Nguyễn Văn Quang (2A202603200) | Kiểm bằng mắt 32 cặp ảnh (`evidence/pairs_review.csv`) và đối chiếu mẫu khó với nhãn. Viết mục Phân tích lỗi, làm `figures/error_cases.jpg`. |
+
+**Bước demo:** chạy `python select_samples.py && python evaluate.py`, mở `figures/selected_proposed.jpg` và giải thích vì sao 0011_000090 (mẫu khó) bị bỏ sót.
 
