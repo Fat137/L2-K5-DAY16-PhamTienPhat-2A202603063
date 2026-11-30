@@ -30,11 +30,80 @@ Về mẫu khó, proposed **không** hơn chọn ngẫu nhiên: trung bình 200 
 
 ## Vấn đề và nghiên cứu
 
-_Lê Việt Long bổ sung._
+**Phạm vi.** Kho ảnh lái xe có nhiều frame liên tiếp trong cùng một chuyến, nên rất nhiều ảnh gần giống nhau. Ngân sách chỉ đủ gán nhãn 20 ảnh. Mục tiêu là chọn 20 ảnh:
+
+1. trải ra nhiều cảnh (chuyến) khác nhau;
+2. ít cặp gần trùng;
+3. vẫn giữ được mẫu khó, cụ thể là người đi bộ hoặc người đi xe đạp bị che khuất.
+
+Bài này đánh giá chất lượng **chọn dữ liệu** qua độ phủ nhóm cảnh, số cặp gần trùng và số mẫu khó. Các mô hình được giữ nguyên trọng số, nên thí nghiệm không đo mức thay đổi recall sau khi gán nhãn.
+
+**Giả thuyết.** Trên cùng kho và cùng K = 20, phân cụm embedding rồi lấy mỗi cụm một ảnh sẽ:
+
+- phủ nhiều nhóm cảnh hơn và có ít cặp gần trùng hơn chọn ngẫu nhiên;
+- giữ được nhiều mẫu khó hơn, nhờ ưu tiên ảnh mà detector kém chắc chắn trong từng cụm.
+
+**Tài liệu đã đọc.**
+
+- Sener & Savarese (ICLR 2018) xem việc chọn mẫu là bài toán core-set. Một tập con đại diện giúp giảm khoảng cách lớn nhất từ mỗi ảnh trong kho đến ảnh đại diện gần nhất trong không gian đặc trưng. [Bài báo Core-Set](https://arxiv.org/abs/1708.00489)
+- Ash và cộng sự (ICLR 2020) dùng nhãn dự đoán để tính embedding gradient cho từng mẫu. Độ lớn của embedding phản ánh độ không chắc chắn, còn bước chọn tâm theo k-means++ ưu tiên các embedding cách xa nhau. Đây là cách BADGE kết hợp hai tiêu chí trong cùng một bước chọn lô ảnh. [Bài báo BADGE](https://arxiv.org/abs/1906.03671)
+- Wang & Zhao (CVPR 2025, slide R03) kết hợp độ không chắc chắn và độ đa dạng cho phát hiện vật thể 3D trong nhà. Tài liệu FiftyOne Brain (slide R10–R11) minh họa cách dùng độ tương đồng để tìm ảnh gần trùng và xếp hạng độ độc đáo của ảnh. [Bài báo CVPR](https://openaccess.thecvf.com/content/CVPR2025/html/Wang_Uncertainty_Meets_Diversity_A_Comprehensive_Active_Learning_Framework_for_Indoor_CVPR_2025_paper.html) · [Tài liệu FiftyOne Brain](https://docs.voxel51.com/brain.html)
+
+**Lý do chọn phương pháp.**
+
+- Chạy được trên CPU trong vài phút, không cần huấn luyện.
+- ResNet18 cung cấp embedding để gom các ảnh có đặc trưng thị giác tương tự. Cách proposed chia kho thành 20 cụm bằng k-means và lấy một ảnh mỗi cụm.
+- SSDlite320 là detector nhẹ có sẵn trong torchvision (slide R26). Trong từng cụm, nhóm ưu tiên ảnh có nhiều phát hiện thuộc các lớp giao thông với điểm từ 0,2 đến dưới 0,5. Khi bằng điểm, nhóm lấy ảnh gần tâm cụm hơn.
+
+Nhóm tách hai thành phần (chỉ đa dạng, chỉ không chắc chắn) để xem thành phần nào đóng góp. Kết quả ở phần thử thách bổ sung.
 
 ## Dữ liệu và quyền sử dụng
 
-_Lê Việt Long bổ sung._
+**Nguồn.** KITTI raw data, ngày thu 2011_09_26, camera màu trái `image_02` của bản `*_sync`.
+
+| Trang và giấy phép | Trích dẫn dữ liệu |
+| --- | --- |
+| [KITTI Raw](https://www.cvlibs.net/datasets/kitti/raw_data.php), giấy phép [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/). Nhóm dùng dữ liệu cho bài lab phi thương mại. Ảnh được chia sẻ cần ghi công và dẫn giấy phép. Khi chia sẻ bản phái sinh, ghi rõ thay đổi và áp dụng cùng giấy phép. | A. Geiger, P. Lenz, C. Stiller, R. Urtasun, *Vision meets Robotics: The KITTI Dataset*, IJRR 2013. [Trang trích dẫn KITTI](https://www.cvlibs.net/datasets/kitti/#citation) |
+
+**Lý do chọn.**
+
+- Mỗi drive là một chuyến thu liên tục ở 10 Hz, nên trong một drive có rất nhiều frame gần trùng, đúng tình huống của đề C.
+- Có mã chuyến (drive) để kiểm số nhóm cảnh một cách độc lập.
+- Có GPS/IMU (OXTS) để kiểm hai frame có cùng vị trí hay không.
+- Có nhãn tracklet 3D kèm cờ che khuất (occlusion) và cắt mép (truncation), dùng để kiểm mẫu khó mà không phải tự gán nhãn.
+- Giấy phép cho phép đưa ảnh minh họa lên repo.
+
+Theo hướng dẫn của nhóm, dữ liệu cabin và dữ liệu dự án Day 12/Day 13 thuộc phạm vi cam kết bảo mật và không được công khai ảnh. Nhóm chọn KITTI Raw để có nguồn dữ liệu công khai kèm điều khoản chia sẻ ảnh minh họa.
+
+**Kho ứng viên** (`role = pool`, chốt trước khi chạy bất kỳ cách chọn nào):
+
+- **12 drive**, đủ ba loại cảnh của KITTI:
+
+  | Loại cảnh | Drive |
+  | --- | --- |
+  | City | 0005, 0009, 0011, 0014, 0018, 0057 |
+  | Residential | 0019, 0022, 0036, 0061 |
+  | Road | 0015, 0028 |
+
+- Mỗi drive lấy 1 frame mỗi 30 frame (khoảng 3 giây), được **182 ảnh**.
+- Drive dài đóng góp nhiều ảnh hơn, từ 6 ảnh (0005) đến 27 ảnh (0022, 0036). Giống thực tế: chuyến dài chiếm phần lớn kho.
+- Không có tập train/dev/test vì không huấn luyện. Mọi tham số được chốt trong `src/config.py` trước khi chạy.
+- Các cách chọn chỉ thấy ảnh. Nhãn tracklet chỉ được mở trong `src/evaluate.py`, sau khi đã ghi danh sách chọn vào `work/selection.json`.
+
+**Mô hình.** Trọng số torchvision: ResNet18 `IMAGENET1K_V1` và SSDlite320 MobileNetV3 `COCO_V1`. Mã torchvision theo giấy phép BSD-3-Clause. Trọng số huấn luyện trên ImageNet và COCO, chỉ dùng cho mục đích học tập trong lab.
+
+**Ảnh trên repo.**
+
+- Ảnh gốc **không** đưa lên repo (`data/` nằm trong `.gitignore`). Ai cũng tải lại được bằng `src/kitti_fetch.py`.
+- Trong `figures/` chỉ có ảnh thu nhỏ và ảnh ghép từ KITTI, kèm trích dẫn ở trên, theo cùng giấy phép CC BY-NC-SA 3.0.
+
+**Giới hạn.**
+
+- Kho chỉ lấy các drive ở khu vực Karlsruhe (Đức) được ghi trong một ngày, nên phạm vi kiểm chứng về điều kiện ghi hình và bối cảnh giao thông còn hẹp.
+- Tracklet chỉ gán cho vật trong vùng LiDAR thấy được. Có vật bị che hoàn toàn trong ảnh vẫn có nhãn (xem mục Phân tích lỗi).
+- Mẫu khó rất hiếm trong kho: 9/182 ảnh, tức 4,9%.
+
+`data_manifest.csv` có một dòng cho mỗi ảnh: URL tệp zip nguồn, đường dẫn ảnh trong zip (`source_item_id`), mã SHA-256 rút gọn, `group_id` = drive.
 
 ## Cài đặt và chạy lại
 
