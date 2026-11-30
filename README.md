@@ -193,7 +193,31 @@ Có vẻ điểm không chắc chắn kéo được ảnh có người, nhưng k
 
 ## Phân tích lỗi và bước tiếp theo
 
-_Nguyễn Văn Quang bổ sung._
+Ảnh minh họa: `figures/error_cases.jpg`.
+
+![error cases](figures/error_cases.jpg)
+
+1. **Bỏ sót mẫu khó vì mỗi cụm chỉ lấy một ảnh.**
+   - 4 trong 9 mẫu khó nằm cùng drive 0019 và rơi vào cùng cụm 16; 2 mẫu khác của drive 0011 cùng cụm 12.
+   - Proposed chỉ lấy một ảnh mỗi cụm, nên tối đa lấy được 2 trong 6 mẫu khó này. Thực tế chỉ lấy được 0019_000360.
+   - Ở cụm 12, proposed chọn 0011_000060 (điểm không chắc chắn 4, chỉ có người đi bộ nhìn rõ), bỏ qua 0011_000090 và 0011_000120: đây là các ảnh có người đi xe đạp bị che, nhưng điểm không chắc chắn chỉ 0–1.
+2. **Điểm không chắc chắn của SSDlite không phản ánh việc che khuất.**
+   - SSDlite320 thu ảnh 1242×375 về 320×320, nên người ở xa chỉ còn vài pixel và detector không phát hiện gì: điểm bằng 0 chứ không phải "không chắc chắn".
+   - 5/9 mẫu khó có điểm 0, ví dụ 0036_000150, 0019_000090, 0014_000300. Vì vậy cả bốn cách đều không chọn được chúng.
+3. **Nhãn tracklet và mắt người không khớp.**
+   - 0036_000150 được tính là mẫu khó (Pedestrian, occlusion 2), nhưng xem ảnh không thấy người: người bị ô tô đỗ che gần hết.
+   - Quy tắc chỉ dựa vào nhãn tính cả ca mà người gán nhãn sẽ không vẽ box. Ngược lại, 0005_000150 có người đi xe đạp rõ ràng nhưng không bị che nên không tính là khó.
+4. **Ảnh giống nhau nhưng khác nơi.**
+   - 0015_000090 và 0036_000660 có pHash gần nhau (16) và trông giống nhau (đường có ray tàu điện bên trái, cỏ bên phải), nhưng GPS cách nhau 6,8 km.
+   - Người kiểm ghi `false`. Cả kho không có cặp khác drive nào cách nhau dưới 15 m, nên dùng drive làm nhóm cảnh là hợp lệ.
+   - Đổi lại, ngưỡng GPS 15 m bỏ sót cặp gần trùng thật 0036_000600 và 0036_000660, vì xe chạy được 81 m giữa hai frame. GPS chỉ nên dùng làm gợi ý, quyết định cuối vẫn phải kiểm bằng mắt.
+
+**Bước tiếp theo:**
+
+- Thay "mỗi cụm 1 ảnh" bằng phân bổ ngân sách theo cụm: cụm có nhiều ảnh không chắc chắn được lấy 2 ảnh.
+- Đo độ không chắc chắn bằng detector chạy ở độ phân giải gốc, chia ảnh thành ô (tile) để thấy người nhỏ. Hoặc dùng bất đồng giữa hai detector.
+- Định nghĩa mẫu khó theo cả nhãn và kiểm mắt (occlusion 1 trên ảnh, hoặc occlusion 2 nhưng còn thấy được).
+- Chạy lại trên kho có nhiều mẫu khó hơn (KITTI tracking, hoặc thêm drive City đông người) để biết chênh lệch có ý nghĩa không.
 
 ## Demo và đóng góp
 
